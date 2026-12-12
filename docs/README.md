@@ -17,6 +17,7 @@ the company's representatives and head HR.
 | [hours-engine.md](hours-engine.md) | How real hours become paper hours, spill rules, worked examples |
 | [features.md](features.md) | Accounts, groups, roles, daily logs, edit history, notifications, export |
 | [settings.md](settings.md) | Every rule as a setting, with its default and who can change it |
+| [ai-apps.md](ai-apps.md) | MCP server: connecting AI apps, tools, security |
 | [data-model.md](data-model.md) | SQLite tables |
 | [deployment.md](deployment.md) | Server, Docker, HTTPS, backups |
 

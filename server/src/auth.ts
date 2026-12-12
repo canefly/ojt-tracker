@@ -4,6 +4,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { db } from './db.js';
 import { HttpError } from './common.js';
 import { getSystem, type UserRow } from './settings.js';
+import { INTERNAL_SECRET, requestContext } from './context.js';
 
 export const COOKIE = 'ojt_session';
 const secure = process.env.NODE_ENV === 'production';
@@ -38,6 +39,11 @@ export function destroySession(req: Request, res: Response) {
 
 /** Loads req.user from the cookie and keeps the session rolling (renewed at most once a day). */
 export function loadUser(req: Request, res: Response, next: NextFunction) {
+  // The MCP tools calling our own API for the user whose AI app made the request.
+  if (req.get('x-ojt-internal') === INTERNAL_SECRET) {
+    req.user = db.prepare('SELECT * FROM users WHERE id = ? AND disabled_at IS NULL').get(Number(req.get('x-ojt-user'))) as UserRow | undefined;
+    return requestContext.run({ via: decodeURIComponent(req.get('x-ojt-via') ?? 'AI app') }, next);
+  }
   const token = req.cookies?.[COOKIE];
   if (!token) return next();
   const id = sha256(token);

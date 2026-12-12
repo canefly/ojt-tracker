@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
 import { db } from './db.js';
 import type { UserRow } from './settings.js';
+import { requestContext } from './context.js';
 
 export class HttpError extends Error {
   constructor(public status: number, message: string, public code?: string) { super(message); }
@@ -32,12 +33,12 @@ export function audit(entry: {
   actorId: number | null; targetUserId: number | null; entity: string; entityId?: string | number | null;
   action: 'create' | 'update' | 'delete'; before?: unknown; after?: unknown; reason?: string | null; isCorrection?: boolean;
 }) {
-  db.prepare(`INSERT INTO audit_log (actor_id, target_user_id, entity, entity_id, action, before_json, after_json, reason, is_correction)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+  db.prepare(`INSERT INTO audit_log (actor_id, target_user_id, entity, entity_id, action, before_json, after_json, reason, is_correction, via)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
     entry.actorId, entry.targetUserId, entry.entity, entry.entityId == null ? null : String(entry.entityId), entry.action,
     entry.before === undefined ? null : JSON.stringify(entry.before),
     entry.after === undefined ? null : JSON.stringify(entry.after),
-    entry.reason ?? null, entry.isCorrection ? 1 : 0,
+    entry.reason ?? null, entry.isCorrection ? 1 : 0, requestContext.getStore()?.via ?? null,
   );
 }
 

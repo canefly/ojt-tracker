@@ -88,3 +88,9 @@ Where someone put banked hours (extra that didn't fit a morning/afternoon shift)
 | minutes | how many were placed (what actually fit at the time) |
 | created_by | the person or a group admin |
 
+## AI apps
+
+- `oauth_clients`: apps that registered themselves (name, redirect addresses)
+- `oauth_codes`: one-time sign-in codes, valid 5 minutes
+- `ai_grants`: one row per connected app or personal token (user, can it write, token hashes, expiry, last used)
+- `audit_log.via`: the AI app's name when a change came through one

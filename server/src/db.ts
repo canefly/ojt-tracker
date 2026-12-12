@@ -202,6 +202,39 @@ const migrations: string[] = [
   UPDATE users SET settings_json = json_remove(settings_json, '$.spill_shift')
     WHERE json_extract(settings_json, '$.spill_shift') = 'morning';
   `,
+  `
+  -- AI apps connected over MCP. Only hashes of codes and tokens are stored.
+  CREATE TABLE oauth_clients (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    redirect_uris_json TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  );
+  CREATE TABLE oauth_codes (
+    code_hash TEXT PRIMARY KEY,
+    client_id TEXT NOT NULL REFERENCES oauth_clients(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    redirect_uri TEXT NOT NULL,
+    challenge TEXT NOT NULL,
+    can_write INTEGER NOT NULL,
+    expires_at TEXT NOT NULL
+  );
+  CREATE TABLE ai_grants (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    client_id TEXT REFERENCES oauth_clients(id) ON DELETE CASCADE, -- NULL for a personal token
+    name TEXT NOT NULL,
+    can_write INTEGER NOT NULL,
+    access_hash TEXT NOT NULL UNIQUE,
+    access_expires TEXT NOT NULL,
+    refresh_hash TEXT UNIQUE,
+    refresh_expires TEXT,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+    last_used_at TEXT
+  );
+  CREATE INDEX ai_grants_user ON ai_grants(user_id);
+  ALTER TABLE audit_log ADD COLUMN via TEXT; -- name of the AI app, when a change came through one
+  `,
 ];
 
 export function migrate(beforeMigrate?: () => void) {

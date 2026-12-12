@@ -15,6 +15,7 @@ import { HelpPage } from './pages/Help';
 import { ActivityPage } from './pages/Activity';
 import { JoinPage, safeNext } from './pages/Join';
 import { TourProvider } from './Tour';
+import { ConnectPage } from './pages/Connect';
 
 const Icon = {
   today: <path d="M4 6h16v13H4zM4 10h16M8 3v4M16 3v4M9 14l2 2 4-4" />,
@@ -93,6 +94,7 @@ function AppRoutes() {
   }
   if (me.needsLegal) return <AcceptLegal />;
   if (loc.pathname === '/login' || loc.pathname === '/signup') return <Routes><Route path="*" element={<AfterAuth />} /></Routes>;
+  if (loc.pathname === '/connect') return <ConnectPage />;
   if (loc.pathname.startsWith('/join/')) return <Routes><Route path="/join/:code" element={<JoinPage />} /></Routes>;
   return (
     <Shell unread={unread}>

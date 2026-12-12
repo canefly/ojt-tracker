@@ -76,7 +76,7 @@ export function DayExtras({ date }: { date: string }) {
 }
 
 interface HistoryRow {
-  id: number; at: string; action: string; reason: string | null; isCorrection: boolean;
+  id: number; at: string; action: string; reason: string | null; isCorrection: boolean; aiApp: string | null;
   before: { status: Status; realIn: string | null; realOut: string | null } | null;
   after: { status: Status; realIn: string | null; realOut: string | null } | null;
   by: PublicUser | null;
@@ -100,7 +100,7 @@ function History({ userId, date }: { userId: number | 'me'; date: string }) {
             <div className="flex items-center gap-2">
               {h.by && <Avatar user={h.by} size={20} />}
               <span className="font-semibold">{h.by?.displayName ?? 'Someone'}</span>
-              <span className="text-ink-soft">{h.action === 'create' ? 'logged' : h.action === 'delete' ? 'deleted' : h.isCorrection ? 'corrected' : 'changed'}, {ago(h.at)}</span>
+              <span className="text-ink-soft">{h.action === 'create' ? 'logged' : h.action === 'delete' ? 'deleted' : h.isCorrection ? 'corrected' : 'changed'}, {ago(h.at)}{h.aiApp ? ` through ${h.aiApp}` : ''}</span>
             </div>
             <p className="tnum mt-0.5">{h.action === 'create' ? describe(h.after) : h.action === 'delete' ? `was ${describe(h.before)}` : `${describe(h.before)} → ${describe(h.after)}`}</p>
             {h.reason && <p className="text-ink-soft italic">“{h.reason}”</p>}

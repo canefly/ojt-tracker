@@ -88,6 +88,8 @@ account.post('/auth/reset', async (req, res) => {
     db.prepare('UPDATE password_resets SET used_at = ? WHERE code_hash = ?').run(new Date().toISOString(), sha256(body.code.toUpperCase()));
     db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(newHash, u.id);
     db.prepare('DELETE FROM sessions WHERE user_id = ?').run(u.id);
+    db.prepare('DELETE FROM ai_grants WHERE user_id = ?').run(u.id);
+    db.prepare('DELETE FROM oauth_codes WHERE user_id = ?').run(u.id);
   })();
   audit({ actorId: u.id, targetUserId: u.id, entity: 'user', entityId: u.id, action: 'update', after: { password: 'reset with code' } });
   createSession(req, res, u.id);
@@ -154,6 +156,8 @@ account.post('/me/password', requireActive, async (req, res) => {
   if (!(await verifyPassword(row.password_hash, body.current))) throw bad('Current password is wrong');
   db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(await hashPassword(body.password), req.user!.id);
   db.prepare('DELETE FROM sessions WHERE user_id = ? AND id != ?').run(req.user!.id, req.sessionId);
+  db.prepare('DELETE FROM ai_grants WHERE user_id = ?').run(req.user!.id);
+  db.prepare('DELETE FROM oauth_codes WHERE user_id = ?').run(req.user!.id);
   audit({ actorId: req.user!.id, targetUserId: req.user!.id, entity: 'user', entityId: req.user!.id, action: 'update', after: { password: 'changed' } });
   res.json({ ok: true });
 });

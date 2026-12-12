@@ -7,7 +7,7 @@ import { Button, ErrorText, EVENT_LABEL, fmt12, fmtDate, fmtH, inputCls, Loading
 type Who = { id: number; name: string } | null;
 interface Entry {
   id: number; at: string; entity: string; entityId: string | null; action: 'create' | 'update' | 'delete';
-  before: any; after: any; reason: string | null; isCorrection: boolean; // eslint-disable-line @typescript-eslint/no-explicit-any
+  before: any; after: any; reason: string | null; isCorrection: boolean; aiApp: string | null; // eslint-disable-line @typescript-eslint/no-explicit-any
   actor: Who; target: Who; group: Who;
 }
 type Snap = { status: Status; realIn: string | null; realOut: string | null } | null;
@@ -215,6 +215,7 @@ export function ActivityPage({ scope }: { scope: 'admin' | 'group' }) {
                     {d.detail && <p className="text-sm text-ink-soft mt-0.5 tnum">{d.detail.join(', ')}</p>}
                     {e.reason && <p className="text-sm mt-1 border-l-2 border-stamp pl-2">“{e.reason}”</p>}
                     {d.correction && <p className="text-xs text-ink-soft mt-1">Quick correction, under an hour</p>}
+                    {e.aiApp && <p className="text-xs text-ink-soft mt-1">Done through {e.aiApp}</p>}
                   </div>
                 </li>
               );

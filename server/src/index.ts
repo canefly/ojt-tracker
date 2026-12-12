@@ -16,6 +16,9 @@ import { activity } from './routes/activity.js';
 import { links } from './routes/links.js';
 import { logs } from './routes/logs.js';
 import { bank } from './routes/bank.js';
+import { checks } from './routes/checks.js';
+import { oauth } from './ai/oauth.js';
+import { mcpHandler } from './ai/mcp.js';
 
 // Take a backup before migrating an existing database.
 let preMigrate = false;
@@ -44,8 +47,20 @@ app.use('/api', (req, _res, next) => {
   next();
 });
 
+// AI apps (some run in a browser) sign in with bearer tokens, never cookies, so any origin may call these.
+app.use(['/mcp', '/oauth/register', '/oauth/token', '/oauth/revoke', '/.well-known'], (req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Headers', 'authorization, content-type, mcp-protocol-version, mcp-session-id');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Expose-Headers', 'www-authenticate, mcp-session-id');
+  if (req.method === 'OPTIONS') return res.status(204).end();
+  next();
+});
+app.all('/mcp', mcpHandler);
+app.use(oauth);
+
 app.get('/api/health', (_req, res) => { db.prepare('SELECT 1').get(); res.json({ ok: true }); });
-app.use('/api', account, links, activity, logs, bank, groups, bulk, exporter, admin);
+app.use('/api', account, links, activity, logs, bank, groups, bulk, exporter, admin, checks);
 app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Not found')));
 
 // Avatars are visible to anyone signed in.

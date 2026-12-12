@@ -19,7 +19,7 @@ const KINDS: Record<string, string[]> = {
 
 interface Row {
   id: number; at: string; actor_id: number | null; target_user_id: number | null; entity: string; entity_id: string | null;
-  action: string; before_json: string | null; after_json: string | null; reason: string | null; is_correction: number;
+  action: string; before_json: string | null; after_json: string | null; reason: string | null; is_correction: number; via: string | null;
   actor_name: string | null; target_name: string | null;
 }
 
@@ -66,7 +66,7 @@ function run(scope: { sql: string; params: unknown[] }, q: Record<string, unknow
     }
     return {
       id: r.id, at: r.at, entity: r.entity, entityId: r.entity_id, action: r.action, before, after,
-      reason: r.reason, isCorrection: !!r.is_correction,
+      reason: r.reason, isCorrection: !!r.is_correction, aiApp: r.via,
       actor: r.actor_id ? { id: r.actor_id, name: r.actor_name ?? 'Deleted user' } : null,
       target: r.target_user_id ? { id: r.target_user_id, name: r.target_name ?? 'Deleted user' } : null,
       group: gid != null ? { id: gid, name: groupNames.get(gid) ?? 'Deleted group' } : null,

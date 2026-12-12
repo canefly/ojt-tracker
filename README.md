@@ -14,6 +14,7 @@ the extra hours go, and your progress toward the target.
 - Groups with invite links, target hours, progress rings and a leaderboard
 - Group admin tools: clock in together, add past days, activity log
 - Full edit history, with reasons required for large changes
+- [MCP server](docs/ai-apps.md): chat with your time card from Claude or another AI app, with the same sign-in and roles
 - Estimated last day, Philippine holidays, Excel/JSON/photo export, daily backups
 
 ## Stack

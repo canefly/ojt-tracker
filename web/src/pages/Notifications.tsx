@@ -35,6 +35,7 @@ function text(n: N): { body: string; to: string } {
       const q = n.payload as { dates: string[]; min: number };
       return { body: `${who} placed ${fmtH(q.min)} of your banked hours on ${q.dates.map((d) => fmtDate(d, false)).join(', ')}.`, to: `/calendar?day=${q.dates[0]}` };
     }
+    case 'reminder': return { body: `Reminder from ${who} (${p.group?.name}): “${(n.payload as { message: string }).message}”`, to: '/' };
     case 'role_changed': return { body: `${who} made you ${p.role === 'admin' ? 'an admin' : 'a member'} of ${p.group?.name}.`, to: `/groups/${p.group?.id}` };
     case 'removed_from_group': return { body: `${who} removed you from ${p.group?.name}.`, to: '/groups' };
     case 'group_owner': return { body: `${who} made you the owner of ${p.group?.name}.`, to: `/groups/${p.group?.id}` };

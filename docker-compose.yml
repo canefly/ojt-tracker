@@ -12,3 +12,5 @@ services:
     environment:
       BACKUP_KEEP: "14"
       BACKUP_TIME: "02:00"
+      # Public address AI apps connect to, e.g. https://ojt.example.com. Empty: worked out from each request.
+      PUBLIC_URL: ${PUBLIC_URL:-}

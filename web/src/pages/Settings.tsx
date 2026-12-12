@@ -1,3 +1,4 @@
+import { AiApps } from './AiApps';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { api, type Me, type Settings as S } from '../api';
@@ -191,6 +192,7 @@ export function SettingsPage() {
           <a className="rounded-xl px-4 py-2.5 font-semibold border border-line bg-white" href="/api/export/json">Download everything (JSON)</a>
         </div>
       </Card>
+      <AiApps />
       <Security />
       <Legal />
       <Button kind="danger" onClick={async () => { await api.post('/auth/logout'); setMe(null); nav('/login'); }}>Log out</Button>

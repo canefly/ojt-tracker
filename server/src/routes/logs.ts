@@ -184,7 +184,7 @@ logs.get('/logs/:userId/:date/history', (req, res) => {
     WHERE a.target_user_id = ? AND a.entity = 'day_log' AND a.entity_id = ? ORDER BY a.id DESC`).all(target.id, `${target.id}:${req.params.date}`) as
     { id: number; at: string; actor_id: number; action: string; before_json: string | null; after_json: string | null; reason: string | null; is_correction: number; username: string; display_name: string; avatar_path: string | null }[];
   res.json(rows.map((r) => ({
-    id: r.id, at: r.at, action: r.action, reason: r.reason, isCorrection: !!r.is_correction,
+    id: r.id, at: r.at, action: r.action, reason: r.reason, isCorrection: !!r.is_correction, aiApp: (r as { via?: string | null }).via ?? null,
     before: r.before_json && JSON.parse(r.before_json), after: r.after_json && JSON.parse(r.after_json),
     by: r.username ? publicUser({ id: r.actor_id, username: r.username, display_name: r.display_name, avatar_path: r.avatar_path }) : null,
   })));

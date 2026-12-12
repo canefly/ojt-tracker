@@ -25,7 +25,7 @@ const LOOKBACK_DAYS = 28;
  * A weekday counts when it shows up in at least half of the weeks they logged, so one odd Saturday doesn't stick,
  * but a single week of Mon + Wed is already read as "Mon and Wed". No logs yet: Mon–Fri.
  */
-function usualWeekdays(logs: LogRow[], today: string): { days: number[]; weeks: number } {
+export function usualWeekdays(logs: LogRow[], today: string): { days: number[]; weeks: number } {
   const since = addDays(today, -LOOKBACK_DAYS + 1);
   const recent = logs.filter((l) => l.status === 'onsite' && l.real_in && l.date >= since && l.date <= today);
   const weekOf = (d: string) => addDays(d, -((weekday(d) + 6) % 7));

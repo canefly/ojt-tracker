@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { safeNext } from './Join';
 import { api, type Me } from '../api';
 import { useAuth } from '../auth';
@@ -25,7 +25,9 @@ function Shell({ title, sub, children }: { title: string; sub: ReactNode; childr
 
 export function Login() {
   const [params] = useSearchParams();
-  const next = safeNext(params.get('next'));
+  const loc = useLocation();
+  // An AI app sends people to /connect: stay there after logging in.
+  const next = safeNext(loc.pathname === '/connect' ? loc.pathname + loc.search : params.get('next'));
   const carry = next === '/' ? '' : `?next=${encodeURIComponent(next)}`;
   const { setMe } = useAuth();
   const nav = useNavigate();
