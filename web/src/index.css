@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #FBFBF8;
+  --color-ink: #1B2A4A;
+  --color-ink-soft: #55607A;
+  --color-stamp: #5B3A9E;
+  --color-stamp-soft: #EEE8F8;
+  --color-real: #F6C945;
+  --color-real-soft: #FDF3D1;
+  --color-live: #2E9B6B;
+  --color-line: #DFE2EA;
+  --color-danger: #B3261E;
+  --color-sky: #2F6FB3;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+}
+
+html { background: var(--color-paper); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.tnum { font-variant-numeric: tabular-nums; }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
+
+:focus-visible { outline: 2.5px solid var(--color-stamp); outline-offset: 2px; border-radius: 6px; }
+
+/* Paper-record marks: dashed violet, like a stamped time card */
+.stamp { border: 1.5px dashed var(--color-stamp); color: var(--color-stamp); }
+
+/* The one orchestrated moment: the IN/OUT stamp lands on the time card */
+@keyframes stamp-in {
+  0% { transform: scale(1.6) rotate(-8deg); opacity: 0; }
+  60% { transform: scale(0.95) rotate(-3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-3deg); opacity: 1; }
+}
+.stamp-land { animation: stamp-in 380ms cubic-bezier(.2,.9,.3,1.2) both; transform: rotate(-3deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp-land { animation: none; }
+  * { transition: none !important; }
+}
+
+input, select, textarea { font: inherit; }

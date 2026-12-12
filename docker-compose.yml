@@ -1,0 +1,14 @@
+services:
+  ojt:
+    build: .
+    image: ojt:latest
+    container_name: ojt
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8030:8030"
+    volumes:
+      - ./data:/data
+      - ./backups:/backups
+    environment:
+      BACKUP_KEEP: "14"
+      BACKUP_TIME: "02:00"
