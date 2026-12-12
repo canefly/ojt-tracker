@@ -48,4 +48,16 @@ describe('finish estimate', () => {
     const f = estimateFinish(rules, logs, [], 40 * 60, '2026-12-08')!;
     expect(f.weekdays).toEqual([1, 3]);
   });
+
+  it('skips future days marked off on the calendar, naming the holiday when there is one', () => {
+    const logs = [
+      log('2026-12-07', '07:00', '17:00'), log('2026-12-09', '07:00', '17:00'),
+      { ...log('2026-12-14', null, null), status: 'absent' as const },
+      { ...log('2026-12-16', null, null), status: 'class_suspension' as const },
+    ];
+    const f = estimateFinish(rules, logs, [ev('2026-12-16', 'Founding day')], 18 * 60, '2026-12-09')!;
+    // Mon 14 and Wed 16 are off, so it's Mon 21 and Wed 23.
+    expect(f.date).toBe('2026-12-23');
+    expect(f.skipped.map((s) => [s.date, s.type])).toEqual([['2026-12-14', 'absent'], ['2026-12-16', 'holiday']]);
+  });
 });

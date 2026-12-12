@@ -1,4 +1,5 @@
-// Rough OJT finish date: walk forward over the days the person usually goes in, skipping holidays and suspensions.
+// Rough OJT finish date: walk forward over the days the person usually goes in, skipping holidays, suspensions
+// and days already marked off on their calendar.
 import type { EventRow, LogRow } from './record.js';
 import { addDays, weekday } from './time.js';
 import { workedMinutes, type Rules } from './engine.js';
@@ -11,10 +12,12 @@ export interface FinishEstimate {
   paceDays: number;           // how many finished days the pace comes from
   weekdays: number[];         // days of the week counted as work days
   weeksSeen: number;          // weeks of logs the weekdays come from (0 = guessed Mon–Fri)
-  skipped: { date: string; name: string; type: string }[]; // holidays and suspensions on work days along the way
+  skipped: DayOff[];          // holidays, suspensions and marked days on work days along the way
   fasterDate: string | null;  // same walk with one more hour a day
   afterEnd: boolean;          // lands after the OJT end date
 }
+
+type DayOff = { date: string; name: string; type: string };
 
 const MAX_DAYS = 730;
 
@@ -50,8 +53,8 @@ function recentPace(rules: Rules, logs: LogRow[], today: string): { min: number;
   return { min: Math.round(total / done.length), days: done.length };
 }
 
-function walk(start: string, remaining: number, perDay: number, weekdays: number[], blocked: Map<string, EventRow>) {
-  const skipped: EventRow[] = [];
+function walk(start: string, remaining: number, perDay: number, weekdays: number[], blocked: Map<string, DayOff>) {
+  const skipped: DayOff[] = [];
   let left = remaining, days = 0, d = start;
   for (let i = 0; i < MAX_DAYS; i++, d = addDays(d, 1)) {
     if (!weekdays.includes(weekday(d))) continue;
@@ -68,7 +71,9 @@ export function estimateFinish(rules: Rules, logs: LogRow[], events: EventRow[],
   const recent = recentPace(rules, logs, today);
   const perDayMin = Math.max(60, recent?.min ?? rules.paperCapMin);
   const { days: weekdays, weeks: weeksSeen } = usualWeekdays(logs, today);
-  const blocked = new Map(events.map((e) => [e.date, e]));
+  // Calendar events go in last so their name wins over a plain status on the same date.
+  const marked = logs.filter((l) => l.status !== 'onsite').map((l) => ({ date: l.date, name: 'Marked on the calendar', type: l.status }));
+  const blocked = new Map<string, DayOff>([...marked, ...events].map((d) => [d.date, d]));
   // Today still counts if nothing is finished for it yet.
   const t = logs.find((l) => l.date === today);
   const start = t && (t.status !== 'onsite' || t.real_out) ? addDays(today, 1) : today;

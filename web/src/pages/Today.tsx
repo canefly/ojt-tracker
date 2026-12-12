@@ -129,7 +129,7 @@ function FinishLine({ d }: { d: Dashboard }) {
         <details className="mt-3 rounded-xl bg-sky/10 px-3 py-2 text-sm">
           <summary className="cursor-pointer font-semibold text-sky">{f.skipped.length} day{f.skipped.length === 1 ? '' : 's'} off on the way</summary>
           <ul className="mt-1.5 space-y-0.5">
-            {f.skipped.map((s) => <li key={s.date}><span className="tnum">{fmtDate(s.date)}</span>: {s.name} <span className="text-ink-soft">({EVENT_LABEL[s.type] ?? s.type})</span></li>)}
+            {f.skipped.map((s) => <li key={s.date}><span className="tnum">{fmtDate(s.date)}</span>: {s.name} <span className="text-ink-soft">({EVENT_LABEL[s.type] ?? STATUS_LABEL[s.type as Status] ?? s.type})</span></li>)}
           </ul>
         </details>
       )}

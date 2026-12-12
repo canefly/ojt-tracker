@@ -198,7 +198,7 @@ The super admin can also download the latest full server backup.
 - **Pace:** your average real hours over your last 10 finished onsite days, starting from the first one. Before any day is finished, it uses your paper hours per day (8h).
 - **Work days:** the weekdays you really clocked in during the last 4 weeks. A weekday counts if it shows up in at least half of the weeks you logged, so one week of Mon + Wed already reads as "Mon and Wed", while a one-off Saturday drops out once there are a few weeks of logs. It's Mon–Fri only with no logs at all.
 - **Today:** it counts unless it's already finished or marked as a day off.
-- **Days off:** holidays, and suspensions an admin adds for your groups, are skipped and listed under "days off on the way". Holiday dates are loaded for this year and next.
+- **Days off:** holidays, and suspensions an admin adds for your groups, are skipped and listed under "days off on the way", and so are future days already marked absent, suspended or holiday on the calendar. Holiday dates are loaded for this year and next.
 - **Extras:** it also shows the date you'd finish with one more hour a day, and a warning if the estimate lands after your OJT end date.
 
 ## Banked hours
